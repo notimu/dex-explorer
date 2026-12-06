@@ -2210,22 +2210,28 @@ local function main()
 			local sList = selection.List
 			if #sList == 1 then
 				Lib.SaveAsPrompt("Place_"..game.PlaceId.."_"..sList[1].Obj.ClassName.."_"..sList[1].Obj.Name.."_"..os.time(), function(filename)
-					env.saveinstance(sList[1].Obj, filename, {
+					local ok, result = pcall(env.saveinstance, sList[1].Obj, filename, {
 						Decompile = true,
 						RemovePlayerCharacters = false
 					})
+					if not ok then
+						warn("Error while saving instance to file: "..tostring(result))
+					end
 				end)
 			elseif #sList > 1 then
 				for i = 1,#sList do
 					-- sList[i].Obj.Name.." ("..sList[1].Obj.ClassName..")"
 					-- "Place_"..game.PlaceId.."_"..sList[1].Obj.ClassName.."_"..sList[i].Obj.Name.."_"..os.time()
 					Lib.SaveAsPrompt("Place_"..game.PlaceId.."_"..sList[i].Obj.ClassName.."_"..sList[i].Obj.Name.."_"..os.time(), function(filename)
-						env.saveinstance(sList[i].Obj, filename, {
+						local ok, result = pcall(env.saveinstance, sList[i].Obj, filename, {
 							Decompile = true,
 							RemovePlayerCharacters = false
 						})
+						if not ok then
+							warn("Error while saving instance to file: "..tostring(result))
+						end
 					end)
-					
+
 					task.wait(0.1)
 				end
 			end
@@ -13336,7 +13342,7 @@ local function main()
 				window:SetTitle("Save Instance - Saved")
 			else
 				window:SetTitle("Save Instance - Error")
-				task.spawn(error("Failed to save the game: "..result))
+				warn("Failed to save the game: "..tostring(result))
 			end
 			task.wait(5)
 			window:SetTitle("Save Instance")
@@ -14592,7 +14598,7 @@ Main = (function()
 			--warn("No built-in saveinstance exists, using SynSaveInstance and wrapper...")
 			if game:GetService("RunService"):IsStudio() then return function() error("Cannot run in Roblox Studio!") end end
 			local Params = {
-				RepoURL = "https://raw.githubusercontent.com/luau/SynSaveInstance/main/",
+				RepoURL = "https://raw.githubusercontent.com/luau/UniversalSynSaveInstance/main/",
 				SSI = "saveinstance",
 			}
 			local synsaveinstance = loadstring(oldgame:HttpGet(Params.RepoURL .. Params.SSI .. ".luau", true), Params.SSI)()
